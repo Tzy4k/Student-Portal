@@ -1,0 +1,62 @@
+import streamlit as st
+
+# =====================
+# BACKEND LOGIC (Python)
+# =====================
+def get_grade(score):
+    if score >= 70:
+        return "A"
+    elif score >= 60:
+        return "B"
+    elif score >= 50:
+        return "C"
+    elif score >= 45:
+        return "D"
+    else:
+        return "F"
+
+students = {}
+
+# =====================
+# FRONTEND (UI in Streamlit)
+# =====================
+st.set_page_config(page_title="Student Portal", page_icon="🎓", layout="centered")
+st.title("📘 Student Report Card System")
+
+menu = ["Add Student", "View Reports", "Class Statistics"]
+choice = st.sidebar.selectbox("Menu", menu)
+
+# Add Student Section
+if choice == "Add Student":
+    st.header("➕ Add a New Student")
+    name = st.text_input("Student Name")
+    score = st.number_input("Score", min_value=0, max_value=100, step=1)
+    activity = st.text_area("What they did in class")
+
+    if st.button("Save Student"):
+        students[name] = {"score": score, "grade": get_grade(score), "activity": activity}
+        st.success(f"Added {name} ✅")
+
+# View Reports Section
+elif choice == "View Reports":
+    st.header("📑 Student Reports")
+    if students:
+        for student, details in students.items():
+            st.subheader(student)
+            st.write(f"Score: {details['score']}")
+            st.write(f"Grade: {details['grade']}")
+            st.write(f"Activity: {details['activity']}")
+            st.divider()
+    else:
+        st.info("No students added yet.")
+
+# Class Statistics Section
+elif choice == "Class Statistics":
+    st.header("📊 Class Statistics")
+    if students:
+        scores = [details['score'] for details in students.values()]
+        avg = sum(scores) / len(scores)
+        st.metric("Average Score", f"{avg:.2f}")
+        st.bar_chart(scores)
+    else:
+        st.info("No data to display.")
